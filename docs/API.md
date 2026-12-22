@@ -1,0 +1,118 @@
+# ScoreTrail API (core flow)
+
+Source of truth for the frontend. **Status: contract only. None of these routes are built yet.**
+
+## Basics
+- Base path: `/api`. The React build is served by the same Worker (same origin), so there is no CORS.
+- Development: proxy `/api` in Vite to `http://localhost:8787`.
+- JSON in and out. Send `Content-Type: application/json` when there is a body.
+- IDs are integers. Times are Unix seconds (UTC). Missing values are `null`.
+- Records belonging to another student, department or school return `404`.
+
+## Auth and cookies
+- Cookie `session`: `HttpOnly; Secure; SameSite=Lax; Path=/`. The browser sends it automatically.
+- Writes are rejected if the `Origin` header is not the app (or `http://localhost:5173` in development).
+- The frontend uses Google Identity Services and sends the ID token it receives.
+
+| Route | Body | Success |
+|---|---|---|
+| `POST /api/auth/google` | `{"credential":"<Google ID token>","reg_number":null}` | `200` User, sets cookie |
+| `POST /api/auth/logout` | none | `204` |
+| `GET /api/me` | none | `200` User |
+
+Students must send `reg_number` on first sign-in. If the response is `reg_number_required`, ask for it and retry.
+`not_listed` means: tell the student to visit their exams officer.
+
+### User
+```json
+{"id":12,"role":"student","name":"Ada Obi","email":"ada@example.edu",
+ "school":{"id":1,"name":"Example University"},
+ "department":{"id":3,"name":"Computer Science"},
+ "reg_number":"EX/CS/001","level":300,"closes_at":1801000000}
+```
+`role`: `student`, `officer`, `admin`. `reg_number` and `level` are `null` for staff. `department` is `null` for admins.
+The window is open only if `closes_at` is in the future.
+
+## Enums
+- `type`: `missing_result`, `result_review`
+- `status`: `draft`, `sent`, `seen`, `under_review`, `re_marking` (show "Being re-marked"), `needs_info`, `closed`, `withdrawn`
+- `verdict`, missing result: `found_recorded`, `not_found`, `declined`
+- `verdict`, result review: `no_error`, `score_corrected`, `remarked_changed`, `remarked_unchanged`, `declined`
+
+## Objects
+
+### Course
+```json
+{"id":7,"code":"CSC301","title":"Operating Systems","level":300}
+```
+
+### Request (lists)
+```json
+{"id":41,"type":"result_review","status":"under_review",
+ "course":{"id":7,"code":"CSC301","title":"Operating Systems","level":300},
+ "student":{"name":"Ada Obi","reg_number":"EX/CS/001"},
+ "level":300,"verdict":null,"verdict_note":null,"corrected_score":null,
+ "created_at":1798000000,"updated_at":1798100000,"submitted_at":1798000500,"closed_at":null}
+```
+
+### Request detail
+The Request fields plus:
+```json
+{"reason":"My score is lower than expected.","letter":"Dear Exams Officer, ...",
+ "officers":[{"name":"Mr. Bello","email":"bello@example.edu"}],
+ "events":[{"from_status":"sent","to_status":"seen","actor_name":"Mr. Bello","note":null,"created_at":1798050000}]}
+```
+
+## Student routes (role `student`)
+
+| Route | Body | Allowed when | Success |
+|---|---|---|---|
+| `GET /api/courses` | | any time | `200 {"courses":[Course]}` |
+| `GET /api/requests` | | any time | `200 {"requests":[Request]}` |
+| `POST /api/requests` | `{"type","course_id","reason","letter"}` | window open | `201` detail |
+| `GET /api/requests/{id}` | | own request | `200` detail |
+| `PATCH /api/requests/{id}` | any of `type`, `course_id`, `reason`, `letter` | `draft` | `200` detail |
+| `DELETE /api/requests/{id}` | | `draft` | `204` |
+| `POST /api/requests/{id}/submit` | | `draft`, window open | `200` detail |
+| `POST /api/requests/{id}/withdraw` | | `sent`, `seen`, `under_review`, `needs_info` | `200` detail |
+| `POST /api/requests/{id}/copy` | | `withdrawn`, window open | `201` new draft |
+| `POST /api/requests/{id}/reply` | `{"note"}` | `needs_info` | `200` detail, now `under_review` |
+
+`reason` is required. `letter` may be empty in a draft but not at submit.
+A student can have only one request per course that is not `closed` or `withdrawn`, drafts included.
+
+## Officer routes (role `officer`, own department only)
+Officers never see `draft` or `withdrawn` requests.
+
+| Route | Body | Allowed when | Success |
+|---|---|---|---|
+| `GET /api/officer/requests` | | | `200 {"requests":[Request],"total":0,"page":1}` |
+| `GET /api/officer/requests/{id}` | | | `200` detail |
+| `POST /api/officer/requests/{id}/open` | | `sent` (no change otherwise) | `200` detail |
+| `POST /api/officer/requests/{id}/status` | `{"status"}` | see below | `200` detail |
+| `POST /api/officer/requests/{id}/request-info` | `{"note"}` | `seen`, `under_review`, `re_marking` | `200` detail |
+| `POST /api/officer/requests/{id}/close` | `{"verdict","verdict_note","corrected_score"}` | `seen`, `under_review`, `re_marking` | `200` detail |
+
+- `status`: `under_review` from `seen`; `re_marking` from `under_review` (result reviews only).
+- `verdict_note` is required for `not_found` (next step) and `declined` (reason).
+- `corrected_score` (0-100) is required for `score_corrected` and `remarked_changed`, and must be `null` otherwise.
+
+List query, all optional: `tab` (`pending` = sent, seen; `in_progress` = under_review, re_marking, needs_info; `closed`), `level`, `type`, `course_id`, `q` (student name or reg number), `page` (50 per page).
+
+## Errors
+```json
+{"error":{"code":"window_closed","message":"The reporting window is closed."}}
+```
+
+| HTTP | `code` |
+|---|---|
+| 400 | `invalid_input`, `reg_number_required` |
+| 401 | `not_signed_in`, `invalid_token` |
+| 403 | `forbidden`, `not_listed`, `account_disabled`, `window_closed` |
+| 404 | `not_found` |
+| 409 | `invalid_status`, `open_request_exists` |
+| 429 | `rate_limited` |
+| 500 | `server_error` |
+
+## Not in this version
+Proof files, signatures, AI letter draft and import, PDF, notifications, student list management, window controls, bulk updates, admin.

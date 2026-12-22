@@ -11,5 +11,6 @@
 - wasm-opt disabled (download fails on a slow network)
 
 ## Next
-- API contract for the core flow
+- Google sign-in, sessions, roles, isolation
+- Done: API contract (docs/API.md); frontend served by this Worker
 - Done: data model migration 0001; /ping removed
