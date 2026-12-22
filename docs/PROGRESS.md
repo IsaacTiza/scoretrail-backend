@@ -11,5 +11,5 @@
 - wasm-opt disabled (download fails on a slow network)
 
 ## Next
-- Data model, status rules and migrations
-- Remove /ping and drop the ping table
+- API contract for the core flow
+- Done: data model migration 0001; /ping removed
