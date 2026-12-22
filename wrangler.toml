@@ -4,3 +4,8 @@ compatibility_date = "2026-12-22"
 
 [build]
 command = "cargo install -q \"worker-build@^0.9\" && worker-build --release"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "scoretrail-db"
+database_id = "8cc2ae9b-fe24-4881-a7e1-b03f9d4dcd12"

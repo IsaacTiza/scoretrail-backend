@@ -1,7 +1,9 @@
 # Progress
 
 ## Done
-- Axum Worker scaffolded (worker 0.9, axum 0.8, wrangler 4) and running locally
+- Axum Worker running locally and deployed: https://scoretrail-backend.isaactiza.workers.dev
+- D1 database scoretrail-db (WEUR) bound as DB
+- D1 read and write verified locally and remotely via temporary /ping route
 
 ## Decisions
 - Stack: Rust, Axum, Cloudflare Workers, D1
@@ -9,4 +11,5 @@
 - wasm-opt disabled (download fails on a slow network)
 
 ## Next
-- Early deploy with a D1 read and write
+- Data model, status rules and migrations
+- Remove /ping and drop the ping table
