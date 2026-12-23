@@ -5,6 +5,9 @@ compatibility_date = "2026-12-22"
 [build]
 command = "cargo install -q \"worker-build@^0.9\" && worker-build --release"
 
+[vars]
+GOOGLE_CLIENT_ID = "462107513634-otqfdmc6l7ed9fnsiifv8ocdofce0gqb.apps.googleusercontent.com"
+
 [[d1_databases]]
 binding = "DB"
 database_name = "scoretrail-db"

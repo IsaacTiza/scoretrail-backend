@@ -12,6 +12,9 @@ worker = { version = "0.9", features = ['http', 'axum', 'd1'] }
 worker-macros = { version = "0.9", features = ['http'] }
 axum = { version = "0.8", default-features = false }
 tower-service = "0.3.3"
+jsonwebtoken = { version = "12.0.0", default-features = false, features = ["rust_crypto"] }
+getrandom = { version = "0.4", features = ["wasm_js"] }
+serde = { version = "1.0.230", features = ["derive"] }
 
 [package.metadata.wasm-pack.profile.release]
 wasm-opt = false
