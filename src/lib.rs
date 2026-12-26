@@ -10,12 +10,15 @@ use worker::*;
 
 mod auth;
 mod error;
+mod session;
 mod sign_in;
 
 fn router(env: Env) -> Router {
     Router::new()
         .route("/", get(root))
         .route("/api/auth/google", post(sign_in::google))
+        .route("/api/auth/logout", post(session::logout))
+        .route("/api/me", get(session::me))
         .route("/dev/login", get(dev_login))
         .with_state(env)
 }

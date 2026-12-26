@@ -23,13 +23,13 @@ pub struct SignInBody {
 
 /// The database row for the person signing in.
 #[derive(Deserialize)]
-struct UserRow {
+pub(crate) struct UserRow {
     id: i32,
     role: String,
     name: String,
     email: String,
     google_sub: Option<String>,
-    disabled: i32,
+    pub(crate) disabled: i32,
     school_id: i32,
     school_name: String,
     department_id: Option<i32>,
@@ -47,7 +47,7 @@ struct Named {
 
 /// The "User" object in docs/API.md.
 #[derive(Serialize)]
-struct User {
+pub(crate) struct User {
     id: i32,
     role: String,
     name: String,
@@ -79,7 +79,7 @@ impl From<UserRow> for User {
     }
 }
 
-const FIND_USER: &str = "
+pub(crate) const USER_SELECT: &str = "
 SELECT u.id, u.role, u.name, u.email, u.google_sub, u.disabled,
        sc.id AS school_id, sc.name AS school_name,
        d.id AS department_id, d.name AS department_name,
@@ -88,11 +88,10 @@ FROM users u
 JOIN schools sc ON sc.id = u.school_id
 LEFT JOIN students st ON st.user_id = u.id
 LEFT JOIN officers o ON o.user_id = u.id
-LEFT JOIN departments d ON d.id = COALESCE(st.department_id, o.department_id)
-WHERE u.email = ?1";
+LEFT JOIN departments d ON d.id = COALESCE(st.department_id, o.department_id)";
 
 /// Browsers send Origin on POST. It must be this app, or the dev server if configured.
-fn check_origin(env: &Env, uri: &Uri, headers: &HeaderMap) -> Result<(), ApiError> {
+pub(crate) fn check_origin(env: &Env, uri: &Uri, headers: &HeaderMap) -> Result<(), ApiError> {
     let origin = headers
         .get(header::ORIGIN)
         .and_then(|value| value.to_str().ok())
@@ -129,7 +128,7 @@ pub async fn google(
 
     let db = env.d1("DB")?;
     let user = db
-        .prepare(FIND_USER)
+        .prepare(format!("{USER_SELECT} WHERE u.email = ?1"))
         .bind(&[JsValue::from(claims.email.as_str())])?
         .first::<UserRow>(None)
         .await?
