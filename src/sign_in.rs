@@ -208,3 +208,12 @@ pub fn hash_token(token: &str) -> String {
 fn to_hex(bytes: &[u8]) -> String {
     bytes.iter().map(|byte| format!("{byte:02x}")).collect()
 }
+impl User {
+    /// Requires this role and returns the user's own department.
+    pub(crate) fn department_for(&self, role: &str) -> Result<i32, ApiError> {
+        match &self.department {
+            Some(department) if self.role == role => Ok(department.id),
+            _ => Err(ApiError::Forbidden),
+        }
+    }
+}

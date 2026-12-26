@@ -9,6 +9,7 @@ use tower_service::Service;
 use worker::*;
 
 mod auth;
+mod courses;
 mod error;
 mod session;
 mod sign_in;
@@ -18,6 +19,7 @@ fn router(env: Env) -> Router {
         .route("/", get(root))
         .route("/api/auth/google", post(sign_in::google))
         .route("/api/auth/logout", post(session::logout))
+        .route("/api/courses", get(courses::list))
         .route("/api/me", get(session::me))
         .route("/dev/login", get(dev_login))
         .with_state(env)
