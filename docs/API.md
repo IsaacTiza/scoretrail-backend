@@ -1,6 +1,6 @@
 # ScoreTrail API (core flow)
 
-Source of truth for the frontend. **Status: contract only. None of these routes are built yet.**
+Source of truth for the frontend. **Status (26 Dec 2026):** `POST /api/auth/google`, `POST /api/auth/logout` and `GET /api/me` are built and tested locally, not yet deployed. All other routes are not built.
 
 ## Basics
 - Base path: `/api`. The React build is served by the same Worker (same origin), so there is no CORS.
@@ -19,6 +19,8 @@ Source of truth for the frontend. **Status: contract only. None of these routes 
 | `POST /api/auth/google` | `{"credential":"<Google ID token>","reg_number":null}` | `200` User, sets cookie |
 | `POST /api/auth/logout` | none | `204` |
 | `GET /api/me` | none | `200` User |
+
+Sessions last 7 days. `GET /api/me` returns `401 not_signed_in` without a valid session and `403 account_disabled` for a disabled user. Logout returns `204` even if already signed out.
 
 Students must send `reg_number` on first sign-in. If the response is `reg_number_required`, ask for it and retry.
 `not_listed` means: tell the student to visit their exams officer.
