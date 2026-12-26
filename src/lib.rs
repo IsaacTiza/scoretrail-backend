@@ -1,20 +1,71 @@
-use axum::{routing::get, Router};
+use axum::{
+    extract::State,
+    http::StatusCode,
+    response::Html,
+    routing::{get, post},
+    Router,
+};
 use tower_service::Service;
 use worker::*;
 
-fn router() -> Router {
-    Router::new().route("/", get(root))
+mod auth;
+mod error;
+mod sign_in;
+
+fn router(env: Env) -> Router {
+    Router::new()
+        .route("/", get(root))
+        .route("/api/auth/google", post(sign_in::google))
+        .route("/dev/login", get(dev_login))
+        .with_state(env)
 }
 
 #[event(fetch)]
 async fn fetch(
     req: HttpRequest,
-    _env: Env,
+    env: Env,
     _ctx: Context,
 ) -> Result<axum::http::Response<axum::body::Body>> {
-    Ok(router().call(req).await?)
+    Ok(router(env).call(req).await?)
 }
 
-pub async fn root() -> &'static str {
+async fn root() -> &'static str {
     "Hello Axum!"
 }
+
+// TEMPORARY: a test page for sign-in. Remove before deploying.
+#[worker::send]
+async fn dev_login(State(env): State<Env>) -> std::result::Result<Html<String>, StatusCode> {
+    let client_id = env
+        .var("GOOGLE_CLIENT_ID")
+        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
+        .to_string();
+    Ok(Html(PAGE.replace("CLIENT_ID", &client_id)))
+}
+
+const PAGE: &str = r#"<!doctype html>
+<meta name="referrer" content="no-referrer-when-downgrade">
+<script src="https://accounts.google.com/gsi/client"></script>
+<p>Reg number: <input id="reg"></p>
+<div id="button"></div>
+<pre id="out">Not signed in</pre>
+<script>
+window.onload = () => {
+  google.accounts.id.initialize({
+    client_id: "CLIENT_ID",
+    callback: async (response) => {
+      const res = await fetch("/api/auth/google", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          credential: response.credential,
+          reg_number: document.getElementById("reg").value || null
+        })
+      });
+      document.getElementById("out").textContent = res.status + "\n" + (await res.text());
+    }
+  });
+  google.accounts.id.renderButton(document.getElementById("button"), {});
+};
+</script>
+"#;
