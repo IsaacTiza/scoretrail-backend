@@ -11,6 +11,7 @@ use worker::*;
 mod auth;
 mod courses;
 mod error;
+mod requests;
 mod session;
 mod sign_in;
 
@@ -20,6 +21,9 @@ fn router(env: Env) -> Router {
         .route("/api/auth/google", post(sign_in::google))
         .route("/api/auth/logout", post(session::logout))
         .route("/api/courses", get(courses::list))
+        .route("/api/requests", get(requests::list).post(requests::create))
+        .route("/api/requests/{id}", get(requests::get_one))
+        .route("/api/requests/{id}/submit", post(requests::submit))
         .route("/api/me", get(session::me))
         .route("/dev/login", get(dev_login))
         .with_state(env)

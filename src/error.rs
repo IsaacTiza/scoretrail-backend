@@ -10,6 +10,10 @@ use serde_json::json;
 pub enum ApiError {
     InvalidInput,
     NotSignedIn,
+    NotFound,
+    WindowClosed,
+    OpenRequestExists,
+    InvalidStatus,
     RegNumberRequired,
     InvalidToken,
     Forbidden,
@@ -22,6 +26,10 @@ impl IntoResponse for ApiError {
     fn into_response(self) -> Response {
         use ApiError::*;
         let (status, code, message) = match self {
+            NotFound => (StatusCode::NOT_FOUND, "not_found", "Not found."),
+            WindowClosed => (StatusCode::FORBIDDEN, "window_closed", "The reporting window is closed."),
+            OpenRequestExists => (StatusCode::CONFLICT, "open_request_exists", "You already have an open request for this course."),
+            InvalidStatus => (StatusCode::CONFLICT, "invalid_status", "This cannot be done at this stage."),
             InvalidInput => (
                 StatusCode::BAD_REQUEST,
                 "invalid_input",
