@@ -53,7 +53,7 @@ pub(crate) fn parse(row: Row) -> Result<Value, ApiError> {
 }
 
 /// Loads one request, only if it belongs to this student.
-async fn detail(db: &D1Database, id: i32, student_id: i32) -> Result<Value, ApiError> {
+pub(crate) async fn detail(db: &D1Database, id: i32, student_id: i32) -> Result<Value, ApiError> {
     let sql = format!(
         "SELECT {REQUEST_JSON}{DETAIL_EXTRA}) AS data {FROM_REQUESTS}
          WHERE r.id = ?1 AND r.student_id = ?2"

@@ -48,7 +48,7 @@ fn number(value: Option<i32>) -> JsValue {
     value.map_or(JsValue::NULL, JsValue::from)
 }
 
-async fn detail(db: &D1Database, id: i32, department: i32) -> Result<Value, ApiError> {
+pub(crate) async fn detail(db: &D1Database, id: i32, department: i32) -> Result<Value, ApiError> {
     let sql = format!(
         "SELECT {REQUEST_JSON}{DETAIL_EXTRA}) AS data {FROM_REQUESTS}
          WHERE {VISIBLE} AND r.id = ?2"
@@ -66,7 +66,7 @@ async fn detail(db: &D1Database, id: i32, department: i32) -> Result<Value, ApiE
 /// `from` and `to` are fixed strings from this file, never user input.
 /// `extra` sets more columns using ?3 onwards.
 #[allow(clippy::too_many_arguments)]
-async fn change(
+pub(crate) async fn change(
     db: &D1Database,
     id: i32,
     department: i32,

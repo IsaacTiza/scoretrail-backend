@@ -1,6 +1,6 @@
 # ScoreTrail API (core flow)
 
-Source of truth for the frontend. **Status (26 Dec 2026):** `POST /api/auth/google`, `POST /api/auth/logout` and `GET /api/me` are built and tested locally, not yet deployed. All other routes are not built.
+Source of truth for the frontend. **Status (30 Dec 2026):** auth, courses, all student request routes and all officer request routes are built and tested locally, not yet deployed. Limits: `reason` and `note` 2000 bytes, `letter` 5000 bytes.
 
 ## Basics
 - Base path: `/api`. The React build is served by the same Worker (same origin), so there is no CORS.
