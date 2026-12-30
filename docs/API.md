@@ -117,4 +117,20 @@ List query, all optional: `tab` (`pending` = sent, seen; `in_progress` = under_r
 | 500 | `server_error` |
 
 ## Not in this version
-Proof files, signatures, AI letter draft and import, PDF, notifications, student list management, window controls, bulk updates, admin.
+Proof files, signatures, AI letter draft and import, PDF, notifications, bulk updates, admin.
+
+## Officer: window and students (own department)
+
+| Route | Body | Success |
+|---|---|---|
+| `PUT /api/officer/window` | `{"closes_at": <future Unix seconds> or null}` | `200 {"closes_at"}` |
+| `GET /api/officer/students?level&q&page` | | `200 {"students":[Student],"total","page"}` |
+| `POST /api/officer/students` | `{"name","email","reg_number","level"}` | `201` Student |
+| `PATCH /api/officer/students/{id}` | any of `name`, `email`, `reg_number`, `level`, `disabled` | `200` Student |
+| `DELETE /api/officer/students/{id}` | | `204`, disables the account |
+| `POST /api/officer/students/move-up` | `{"final_level":400}` | `200 {"moved":12}` |
+
+Student: `{"id","name","email","reg_number","level","signed_in","disabled"}`.
+Levels are 100 to 900 in steps of 100. `409 already_listed` means the email or reg number is taken.
+Changing the email unlinks the Google account. Restore with `disabled: false`.
+Move-up is not repeatable: ask the officer to confirm. Final-level students do not move.

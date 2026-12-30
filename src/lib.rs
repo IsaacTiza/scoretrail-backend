@@ -11,6 +11,7 @@ mod error;
 mod lifecycle;
 mod officer;
 mod requests;
+mod roster;
 mod session;
 mod sign_in;
 
@@ -41,6 +42,13 @@ fn router(env: Env) -> Router {
             "/api/officer/requests/{id}/request-info",
             post(lifecycle::request_info),
         )
+        .route("/api/officer/window", axum::routing::put(roster::set_window))
+        .route("/api/officer/students", get(roster::list).post(roster::add))
+        .route(
+            "/api/officer/students/{id}",
+            axum::routing::patch(roster::edit).delete(roster::remove),
+        )
+        .route("/api/officer/students/move-up", post(roster::move_up))
         .with_state(env)
 }
 
