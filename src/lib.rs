@@ -11,6 +11,7 @@ use worker::*;
 mod auth;
 mod courses;
 mod error;
+mod officer;
 mod requests;
 mod session;
 mod sign_in;
@@ -24,6 +25,11 @@ fn router(env: Env) -> Router {
         .route("/api/requests", get(requests::list).post(requests::create))
         .route("/api/requests/{id}", get(requests::get_one))
         .route("/api/requests/{id}/submit", post(requests::submit))
+        .route("/api/officer/requests", get(officer::list))
+        .route("/api/officer/requests/{id}", get(officer::get_one))
+        .route("/api/officer/requests/{id}/open", post(officer::open))
+        .route("/api/officer/requests/{id}/status", post(officer::set_status))
+        .route("/api/officer/requests/{id}/close", post(officer::close))
         .route("/api/me", get(session::me))
         .route("/dev/login", get(dev_login))
         .with_state(env)

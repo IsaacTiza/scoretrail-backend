@@ -10,7 +10,7 @@ use worker::{send::SendFuture, wasm_bindgen::JsValue, D1Database, Env};
 use crate::{error::ApiError, session::CurrentUser, sign_in::check_origin};
 
 /// One row shaped like the contract's Request, built as JSON by SQLite.
-const REQUEST_JSON: &str = "json_object(
+pub(crate) const REQUEST_JSON: &str = "json_object(
   'id', r.id, 'type', r.type, 'status', r.status,
   'course', json_object('id', c.id, 'code', c.code, 'title', c.title, 'level', c.level),
   'student', json_object('name', u.name, 'reg_number', s.reg_number),
@@ -18,7 +18,7 @@ const REQUEST_JSON: &str = "json_object(
   'corrected_score', r.corrected_score, 'created_at', r.created_at,
   'updated_at', r.updated_at, 'submitted_at', r.submitted_at, 'closed_at', r.closed_at";
 
-const DETAIL_EXTRA: &str = ", 'reason', r.reason, 'letter', r.letter,
+pub(crate) const DETAIL_EXTRA: &str = ", 'reason', r.reason, 'letter', r.letter,
   'officers', (SELECT json_group_array(json_object('name', ou.name, 'email', ou.email))
     FROM officers o JOIN users ou ON ou.id = o.user_id
     WHERE o.department_id = r.department_id AND ou.disabled = 0),
@@ -28,7 +28,7 @@ const DETAIL_EXTRA: &str = ", 'reason', r.reason, 'letter', r.letter,
     FROM request_events e JOIN users a ON a.id = e.actor_id
     WHERE e.request_id = r.id)";
 
-const FROM_REQUESTS: &str = "FROM requests r
+pub(crate) const FROM_REQUESTS: &str = "FROM requests r
   JOIN courses c ON c.id = r.course_id
   JOIN students s ON s.user_id = r.student_id
   JOIN users u ON u.id = r.student_id";
@@ -44,11 +44,11 @@ pub struct NewRequest {
 }
 
 #[derive(Deserialize)]
-struct Row {
+pub(crate) struct Row {
     data: String,
 }
 
-fn parse(row: Row) -> Result<Value, ApiError> {
+pub(crate) fn parse(row: Row) -> Result<Value, ApiError> {
     serde_json::from_str(&row.data).map_err(|_| ApiError::ServerError)
 }
 
