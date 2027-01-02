@@ -238,6 +238,9 @@ pub async fn add(
     let department = user.department_for("officer")?;
     let Json(body) = body.map_err(|_| ApiError::InvalidInput)?;
 
+    if user.is_demo() {
+        return Err(ApiError::DemoRestricted);
+    }
     let name = clean(&body.name, 200)?;
     let email = clean_email(&body.email)?;
     let reg = clean(&body.reg_number, 50)?;
@@ -287,6 +290,9 @@ pub async fn edit(
     check_origin(&env, &uri, &headers)?;
     let department = user.department_for("officer")?;
     let Json(body) = body.map_err(|_| ApiError::InvalidInput)?;
+    if user.is_demo() && body.email.is_some() {
+        return Err(ApiError::DemoRestricted);
+    }
     Ok(Json(save(&env.d1("DB")?, id, department, body).await?))
 }
 

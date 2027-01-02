@@ -37,3 +37,10 @@ The contract is [API.md](API.md). This file holds what the contract does not say
 - Warn students not to type personal details into the reason if they do not want them sent to the model.
 - Ask before replacing a letter the student already wrote.
 - On `draft_limit` or `ai_unavailable`, show the message and keep manual writing available.
+
+## Demo
+- Sign-in page: a "Try the demo" button beside Google sign-in, with "no account needed".
+- When `user.demo` is true, always show a banner with a Student / Officer switch, and say the data is temporary and not to enter real personal details.
+- After switching, reload the user and the screen.
+- Suggested path: as student, submit a CSC307 request; switch to officer, handle it; switch back and see the notification.
+- Hide or disable "add student" and email editing in the demo.

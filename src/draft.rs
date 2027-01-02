@@ -11,6 +11,9 @@ use worker::{wasm_bindgen::JsValue, Env};
 use crate::{error::ApiError, session::CurrentUser, sign_in::check_origin};
 
 const DAILY_LIMIT: i32 = 10;
+const DEMO_DAILY_LIMIT: i32 = 2;
+/// Shared by all demos, so they cannot use up the allowance for real students.
+const ALL_DEMOS_DAILY_LIMIT: i32 = 30;
 const MAX_LETTER_BYTES: usize = 5000;
 
 const INSTRUCTIONS: &str = "You draft a short formal letter from a university student to the \
@@ -87,6 +90,21 @@ pub async fn letter(
         .await?
         .ok_or(ApiError::NotFound)?;
 
+    let limit = if user.is_demo() { DEMO_DAILY_LIMIT } else { DAILY_LIMIT };
+    if user.is_demo() {
+        let all = db
+            .prepare(
+                "SELECT COALESCE(SUM(a.used), 0) AS used FROM ai_drafts a
+                 JOIN demos d ON d.student_id = a.user_id WHERE a.day = date('now')",
+            )
+            .first::<i32>(Some("used"))
+            .await?
+            .unwrap_or(0);
+        if all >= ALL_DEMOS_DAILY_LIMIT {
+            return Err(ApiError::DraftLimit);
+        }
+    }
+
     // Counted before the call, in one statement, so parallel requests cannot exceed it.
     let used = db
         .prepare(
@@ -94,7 +112,7 @@ pub async fn letter(
              ON CONFLICT (user_id, day) DO UPDATE SET used = used + 1 WHERE used < ?2
              RETURNING used",
         )
-        .bind(&[user.id().into(), DAILY_LIMIT.into()])?
+        .bind(&[user.id().into(), limit.into()])?
         .first::<i32>(Some("used"))
         .await?
         .ok_or(ApiError::DraftLimit)?;
@@ -104,7 +122,7 @@ pub async fn letter(
         course.code, course.title
     );
     match write_letter(&env, facts).await {
-        Ok(letter) => Ok(Json(json!({ "letter": letter, "remaining": DAILY_LIMIT - used }))),
+        Ok(letter) => Ok(Json(json!({ "letter": letter, "remaining": limit - used }))),
         Err(error) => {
             // A failed call should not cost the student a draft.
             db.prepare("UPDATE ai_drafts SET used = used - 1 WHERE user_id = ?1 AND day = date('now')")

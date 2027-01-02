@@ -169,3 +169,14 @@ The list holds the latest 50, newest first.
 
 Nothing is saved. Save the edited text as the request's `letter`.
 `429 draft_limit`: 10 drafts per student per UTC day. `503 ai_unavailable`: the model call failed and no draft was counted.
+
+## Demo (no account needed)
+
+| Route | Body | Success |
+|---|---|---|
+| `POST /api/auth/demo` | | `201` User (the demo student) and a session cookie |
+| `POST /api/demo/switch` | `{"role":"student"}` or `{"role":"officer"}` | `200` User and a new cookie |
+
+User has `demo` (boolean). Each demo is a private department, deleted after about a day.
+Errors: `429 demo_limit` (200 demos a day), `429 too_many_requests` (5 a minute per IP), `403 demo_restricted` (adding students, changing emails).
+Demo students get 2 AI drafts a day; all demos share 30.

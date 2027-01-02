@@ -7,6 +7,7 @@ use worker::*;
 
 mod auth;
 mod courses;
+mod demo;
 mod draft;
 mod error;
 mod lifecycle;
@@ -22,6 +23,8 @@ fn router(env: Env) -> Router {
         .route("/", get(root))
         .route("/api/auth/google", post(sign_in::google))
         .route("/api/auth/logout", post(session::logout))
+        .route("/api/auth/demo", post(demo::start))
+        .route("/api/demo/switch", post(demo::switch))
         .route("/api/me", get(session::me))
         .route("/api/courses", get(courses::list))
         .route("/api/notifications", get(notifications::list))

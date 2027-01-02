@@ -19,6 +19,8 @@
 
 - AI letter draft (Cloudflare Workers AI, Llama 3.3)
 
+- One-click private demo
+
 ## Decisions
 - Stack: Rust, Axum, Cloudflare Workers, D1
 - Deploy with Wrangler
