@@ -148,3 +148,15 @@ Hidden courses are left out of `GET /api/courses` and cannot be chosen for a new
 `409 course_exists` means the code is already used in the department.
 
 `429 too_many_requests`: more than 20 sign-in attempts from one IP address in a minute.
+
+## Notifications (students and officers)
+
+| Route | Body | Success |
+|---|---|---|
+| `GET /api/notifications` | | `200 {"notifications":[Notification],"unread":3}` |
+| `POST /api/notifications/{id}/read` | | `204` |
+| `POST /api/notifications/read` | `{"up_to": id}` | `204`, marks that one and all older |
+
+Notification: `id`, `kind`, `status`, `request_id`, `course_code`, `student_name`, `created_at`, `read`.
+`kind`: `submitted`, `replied` (officers); `status`, `info_requested`, `closed` (students).
+The list holds the latest 50, newest first.

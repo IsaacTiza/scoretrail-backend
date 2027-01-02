@@ -9,6 +9,7 @@ mod auth;
 mod courses;
 mod error;
 mod lifecycle;
+mod notifications;
 mod officer;
 mod requests;
 mod roster;
@@ -22,6 +23,9 @@ fn router(env: Env) -> Router {
         .route("/api/auth/logout", post(session::logout))
         .route("/api/me", get(session::me))
         .route("/api/courses", get(courses::list))
+        .route("/api/notifications", get(notifications::list))
+        .route("/api/notifications/read", post(notifications::read_all))
+        .route("/api/notifications/{id}/read", post(notifications::read_one))
         .route("/api/requests", get(requests::list).post(requests::create))
         .route(
             "/api/requests/{id}",

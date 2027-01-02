@@ -23,3 +23,9 @@ The contract is [API.md](API.md). This file holds what the contract does not say
 - Courses are hidden, never deleted. A draft made before a course was hidden can still be submitted.
 - Limits: reason and note 2000 bytes, letter 5000 bytes. Bytes, not characters.
 - Use plain international English.
+
+## Notifications
+- No push: fetch on page load, and again every 60 seconds while the page is visible.
+- Badge shows `unread`. Opening an item marks it read and opens `request_id`.
+- "Mark all read" sends the newest `id` on screen as `up_to`.
+- Build the sentence from `kind`, `status`, `course_code` and `student_name`.

@@ -15,6 +15,8 @@
 
 - Google key cache, sign-in rate limit, docs/FRONTEND.md
 
+- In-app notifications
+
 ## Decisions
 - Stack: Rust, Axum, Cloudflare Workers, D1
 - Deploy with Wrangler
