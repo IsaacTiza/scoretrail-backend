@@ -116,6 +116,7 @@ pub async fn google(
     body: Result<Json<SignInBody>, JsonRejection>,
 ) -> Result<Response, ApiError> {
     check_origin(&env, &uri, &headers)?;
+    limit_sign_in(&env, &headers).await?;
     let Json(body) = body.map_err(|_| ApiError::InvalidInput)?;
 
     let client_id = env.var("GOOGLE_CLIENT_ID")?.to_string();
@@ -147,6 +148,20 @@ pub async fn google(
 
     let cookie = create_session(&db, user.id).await?;
     Ok(([(header::SET_COOKIE, cookie)], Json(User::from(user))).into_response())
+}
+
+/// Slows down guessing. Counted per IP address.
+async fn limit_sign_in(env: &Env, headers: &HeaderMap) -> Result<(), ApiError> {
+    let ip = headers
+        .get("cf-connecting-ip")
+        .and_then(|value| value.to_str().ok())
+        .unwrap_or("unknown");
+    let outcome = env.rate_limiter("SIGN_IN_LIMIT")?.limit(ip.to_string()).await?;
+    if outcome.success {
+        Ok(())
+    } else {
+        Err(ApiError::TooManyRequests)
+    }
 }
 
 /// First sign-in: students prove their registration number, then we remember the account.

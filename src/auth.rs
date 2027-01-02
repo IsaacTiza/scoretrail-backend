@@ -1,6 +1,7 @@
 use jsonwebtoken::{decode, decode_header, jwk::JwkSet, Algorithm, DecodingKey, Validation};
 use serde::Deserialize;
-use worker::Fetch;
+use std::sync::Mutex;
+use worker::{Date, Fetch};
 
 const GOOGLE_KEYS_URL: &str = "https://www.googleapis.com/oauth2/v3/certs";
 
@@ -21,8 +22,35 @@ pub enum AuthError {
 }
 
 pub async fn verify_google_token(token: &str, client_id: &str) -> Result<GoogleClaims, AuthError> {
-    let keys = fetch_google_keys().await?;
+    let kid = decode_header(token)
+        .ok()
+        .and_then(|header| header.kid)
+        .ok_or(AuthError::InvalidToken)?;
+    let keys = google_keys(&kid).await?;
     verify_with_keys(token, &keys, client_id)
+}
+
+/// Google's keys, remembered for as long as this Worker instance lives.
+static KEYS: Mutex<Option<(u64, JwkSet)>> = Mutex::new(None);
+const KEYS_TTL_MS: u64 = 60 * 60 * 1000;
+/// An unknown key ID triggers a refetch at most this often.
+const REFRESH_GAP_MS: u64 = 60 * 1000;
+
+async fn google_keys(kid: &str) -> Result<JwkSet, AuthError> {
+    let now = Date::now().as_millis();
+    if let Ok(cache) = KEYS.lock() {
+        if let Some((fetched_at, keys)) = cache.as_ref() {
+            let age = now.saturating_sub(*fetched_at);
+            if age < KEYS_TTL_MS && (keys.find(kid).is_some() || age < REFRESH_GAP_MS) {
+                return Ok(keys.clone());
+            }
+        }
+    }
+    let keys = fetch_google_keys().await?;
+    if let Ok(mut cache) = KEYS.lock() {
+        *cache = Some((now, keys.clone()));
+    }
+    Ok(keys)
 }
 
 async fn fetch_google_keys() -> Result<JwkSet, AuthError> {

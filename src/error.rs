@@ -22,6 +22,7 @@ pub enum ApiError {
     NotListed,
     AccountDisabled,
     ServerError,
+    TooManyRequests,
 }
 
 impl IntoResponse for ApiError {
@@ -64,6 +65,7 @@ impl IntoResponse for ApiError {
                 "account_disabled",
                 "This account is disabled.",
             ),
+            TooManyRequests => (StatusCode::TOO_MANY_REQUESTS, "too_many_requests", "Too many attempts. Wait a minute."),
             ServerError => (
                 StatusCode::INTERNAL_SERVER_ERROR,
                 "server_error",

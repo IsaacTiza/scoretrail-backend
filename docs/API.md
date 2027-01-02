@@ -112,7 +112,7 @@ List query, all optional: `tab` (`pending` = sent, seen; `in_progress` = under_r
 | 401 | `not_signed_in`, `invalid_token` |
 | 403 | `forbidden`, `not_listed`, `account_disabled`, `window_closed` |
 | 404 | `not_found` |
-| 409 | `invalid_status`, `open_request_exists`, `already_listed`, `course_exists` |
+| 409 | `invalid_status`, `open_request_exists`, `already_listed`, `course_exists`, `too_many_requests` |
 | 429 | `rate_limited` |
 | 500 | `server_error` |
 
@@ -146,3 +146,5 @@ Move-up is not repeatable: ask the officer to confirm. Final-level students do n
 OfficerCourse is Course plus `hidden` (boolean). Courses are never deleted.
 Hidden courses are left out of `GET /api/courses` and cannot be chosen for a new or copied request. Existing requests, drafts included, keep them.
 `409 course_exists` means the code is already used in the department.
+
+`429 too_many_requests`: more than 20 sign-in attempts from one IP address in a minute.

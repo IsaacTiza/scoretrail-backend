@@ -13,6 +13,8 @@
 - /dev/login removed
 - Officer courses: list, add, edit, hide
 
+- Google key cache, sign-in rate limit, docs/FRONTEND.md
+
 ## Decisions
 - Stack: Rust, Axum, Cloudflare Workers, D1
 - Deploy with Wrangler
