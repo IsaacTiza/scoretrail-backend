@@ -1,6 +1,6 @@
 # ScoreTrail API (core flow)
 
-Source of truth for the frontend. **Status (30 Dec 2026):** auth, courses, all student request routes and all officer request routes are built and tested locally, not yet deployed. Limits: `reason` and `note` 2000 bytes, `letter` 5000 bytes.
+Source of truth for the frontend. **Status (30 Dec 2026):** auth, student courses, all student request routes and all officer request routes are built. Officer courses added 1 Jan 2027. Limits: `reason` and `note` 2000 bytes, `letter` 5000 bytes.
 
 ## Basics
 - Base path: `/api`. The React build is served by the same Worker (same origin), so there is no CORS.
@@ -112,7 +112,7 @@ List query, all optional: `tab` (`pending` = sent, seen; `in_progress` = under_r
 | 401 | `not_signed_in`, `invalid_token` |
 | 403 | `forbidden`, `not_listed`, `account_disabled`, `window_closed` |
 | 404 | `not_found` |
-| 409 | `invalid_status`, `open_request_exists` |
+| 409 | `invalid_status`, `open_request_exists`, `already_listed`, `course_exists` |
 | 429 | `rate_limited` |
 | 500 | `server_error` |
 
@@ -134,3 +134,15 @@ Student: `{"id","name","email","reg_number","level","signed_in","disabled"}`.
 Levels are 100 to 900 in steps of 100. `409 already_listed` means the email or reg number is taken.
 Changing the email unlinks the Google account. Restore with `disabled: false`.
 Move-up is not repeatable: ask the officer to confirm. Final-level students do not move.
+
+## Officer: courses (own department)
+
+| Route | Body | Success |
+|---|---|---|
+| `GET /api/officer/courses` | | `200 {"courses":[OfficerCourse]}` |
+| `POST /api/officer/courses` | `{"code","title","level"}` | `201` OfficerCourse |
+| `PATCH /api/officer/courses/{id}` | any of `code`, `title`, `level`, `hidden` | `200` OfficerCourse |
+
+OfficerCourse is Course plus `hidden` (boolean). Courses are never deleted.
+Hidden courses are left out of `GET /api/courses` and cannot be chosen for a new or copied request. Existing requests, drafts included, keep them.
+`409 course_exists` means the code is already used in the department.

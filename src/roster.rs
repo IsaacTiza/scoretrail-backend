@@ -59,7 +59,7 @@ fn text(value: Option<&str>) -> JsValue {
 }
 
 /// Trims a field and checks its length.
-fn clean(value: &str, max: usize) -> Result<String, ApiError> {
+pub(crate) fn clean(value: &str, max: usize) -> Result<String, ApiError> {
     let value = value.trim();
     if value.is_empty() || value.len() > max {
         return Err(ApiError::InvalidInput);
@@ -75,7 +75,7 @@ fn clean_email(value: &str) -> Result<String, ApiError> {
     Ok(email)
 }
 
-fn check_level(level: i32) -> Result<i32, ApiError> {
+pub(crate) fn check_level(level: i32) -> Result<i32, ApiError> {
     if !(100..=900).contains(&level) || level % 100 != 0 {
         return Err(ApiError::InvalidInput);
     }

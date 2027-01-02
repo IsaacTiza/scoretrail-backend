@@ -64,8 +64,11 @@ pub async fn update(
         return Err(ApiError::InvalidInput);
     }
     if let Some(course_id) = body.course_id {
-        db.prepare("SELECT id FROM courses WHERE id = ?1 AND department_id = ?2")
-            .bind(&[course_id.into(), department.into()])?
+        db.prepare(
+            "SELECT id FROM courses WHERE id = ?1 AND department_id = ?2
+             AND (hidden = 0 OR id = (SELECT course_id FROM requests WHERE id = ?3))",
+        )
+            .bind(&[course_id.into(), department.into(), id.into()])?
             .first::<Value>(None)
             .await?
             .ok_or(ApiError::NotFound)?;
@@ -177,6 +180,15 @@ pub async fn copy(
     if detail(&db, id, user.id()).await?["status"] != "withdrawn" {
         return Err(ApiError::InvalidStatus);
     }
+    // A hidden course cannot get new requests.
+    db.prepare(
+        "SELECT c.id FROM requests r JOIN courses c ON c.id = r.course_id
+         WHERE r.id = ?1 AND c.hidden = 0",
+    )
+    .bind(&[id.into()])?
+    .first::<Value>(None)
+    .await?
+    .ok_or(ApiError::InvalidStatus)?;
 
     let inserted = db
         .prepare(

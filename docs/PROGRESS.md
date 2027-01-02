@@ -9,12 +9,15 @@
 - Google sign-in with account linking and session cookie (tested locally)
 - Shared session check (`CurrentUser`), GET /api/me, logout (tested locally)
 
+- All student and officer request routes; reporting window, student list, move-up
+- /dev/login removed
+- Officer courses: list, add, edit, hide
+
 ## Decisions
 - Stack: Rust, Axum, Cloudflare Workers, D1
 - Deploy with Wrangler
 - wasm-opt disabled (download fails on a slow network)
 
 ## Next
-- Student and officer request flows, with role checks and department isolation
-- Remove /dev/login before any deploy (live Worker still runs old code)
+- Bulk update, proof files, notifications, PDF, admin
 - Before the demo: cache Google's keys, rate limiting, publish the Google app

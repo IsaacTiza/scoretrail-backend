@@ -11,6 +11,7 @@ pub enum ApiError {
     InvalidInput,
     NotSignedIn,
     AlreadyListed,
+    CourseExists,
     NotFound,
     WindowClosed,
     OpenRequestExists,
@@ -28,6 +29,7 @@ impl IntoResponse for ApiError {
         use ApiError::*;
         let (status, code, message) = match self {
             AlreadyListed => (StatusCode::CONFLICT, "already_listed", "That email or registration number is already listed."),
+            CourseExists => (StatusCode::CONFLICT, "course_exists", "That course code is already listed."),
             NotFound => (StatusCode::NOT_FOUND, "not_found", "Not found."),
             WindowClosed => (StatusCode::FORBIDDEN, "window_closed", "The reporting window is closed."),
             OpenRequestExists => (StatusCode::CONFLICT, "open_request_exists", "You already have an open request for this course."),

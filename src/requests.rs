@@ -126,7 +126,7 @@ pub async fn create(
     let db = env.d1("DB")?;
 
     // The course must be in the student's own department.
-    db.prepare("SELECT id FROM courses WHERE id = ?1 AND department_id = ?2")
+    db.prepare("SELECT id FROM courses WHERE id = ?1 AND department_id = ?2 AND hidden = 0")
         .bind(&[body.course_id.into(), department_id.into()])?
         .first::<Value>(None)
         .await?

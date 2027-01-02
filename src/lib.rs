@@ -33,6 +33,14 @@ fn router(env: Env) -> Router {
         .route("/api/requests/{id}/withdraw", post(lifecycle::withdraw))
         .route("/api/requests/{id}/copy", post(lifecycle::copy))
         .route("/api/requests/{id}/reply", post(lifecycle::reply))
+        .route(
+            "/api/officer/courses",
+            get(courses::officer_list).post(courses::add),
+        )
+        .route(
+            "/api/officer/courses/{id}",
+            axum::routing::patch(courses::edit),
+        )
         .route("/api/officer/requests", get(officer::list))
         .route("/api/officer/requests/{id}", get(officer::get_one))
         .route("/api/officer/requests/{id}/open", post(officer::open))
