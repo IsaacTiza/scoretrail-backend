@@ -17,6 +17,8 @@
 
 - In-app notifications
 
+- AI letter draft (Cloudflare Workers AI, Llama 3.3)
+
 ## Decisions
 - Stack: Rust, Axum, Cloudflare Workers, D1
 - Deploy with Wrangler

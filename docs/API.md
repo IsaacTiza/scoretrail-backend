@@ -160,3 +160,12 @@ Hidden courses are left out of `GET /api/courses` and cannot be chosen for a new
 Notification: `id`, `kind`, `status`, `request_id`, `course_code`, `student_name`, `created_at`, `read`.
 `kind`: `submitted`, `replied` (officers); `status`, `info_requested`, `closed` (students).
 The list holds the latest 50, newest first.
+
+## AI letter draft (students)
+
+| Route | Body | Success |
+|---|---|---|
+| `POST /api/requests/draft-letter` | `{"type","course_id","reason"}` | `200 {"letter","remaining"}` |
+
+Nothing is saved. Save the edited text as the request's `letter`.
+`429 draft_limit`: 10 drafts per student per UTC day. `503 ai_unavailable`: the model call failed and no draft was counted.

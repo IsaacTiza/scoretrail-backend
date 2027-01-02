@@ -7,6 +7,7 @@ use worker::*;
 
 mod auth;
 mod courses;
+mod draft;
 mod error;
 mod lifecycle;
 mod notifications;
@@ -33,6 +34,7 @@ fn router(env: Env) -> Router {
                 .patch(lifecycle::update)
                 .delete(lifecycle::delete),
         )
+        .route("/api/requests/draft-letter", post(draft::letter))
         .route("/api/requests/{id}/submit", post(requests::submit))
         .route("/api/requests/{id}/withdraw", post(lifecycle::withdraw))
         .route("/api/requests/{id}/copy", post(lifecycle::copy))

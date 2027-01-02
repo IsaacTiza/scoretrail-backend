@@ -23,6 +23,8 @@ pub enum ApiError {
     AccountDisabled,
     ServerError,
     TooManyRequests,
+    DraftLimit,
+    AiUnavailable,
 }
 
 impl IntoResponse for ApiError {
@@ -66,6 +68,8 @@ impl IntoResponse for ApiError {
                 "This account is disabled.",
             ),
             TooManyRequests => (StatusCode::TOO_MANY_REQUESTS, "too_many_requests", "Too many attempts. Wait a minute."),
+            DraftLimit => (StatusCode::TOO_MANY_REQUESTS, "draft_limit", "No AI drafts left today. Write the letter yourself or try tomorrow."),
+            AiUnavailable => (StatusCode::SERVICE_UNAVAILABLE, "ai_unavailable", "The AI draft is not available. Write the letter yourself."),
             ServerError => (
                 StatusCode::INTERNAL_SERVER_ERROR,
                 "server_error",

@@ -29,3 +29,11 @@ The contract is [API.md](API.md). This file holds what the contract does not say
 - Badge shows `unread`. Opening an item marks it read and opens `request_id`.
 - "Mark all read" sends the newest `id` on screen as `up_to`.
 - Build the sentence from `kind`, `status`, `course_code` and `student_name`.
+
+## AI letter draft
+- Button on the draft screen, enabled once type, course and reason are filled in.
+- Label the text as AI-written and tell the student to check every fact. It stays editable.
+- The model gets no name or registration number. Add both below "Yours faithfully," in the app.
+- Warn students not to type personal details into the reason if they do not want them sent to the model.
+- Ask before replacing a letter the student already wrote.
+- On `draft_limit` or `ai_unavailable`, show the message and keep manual writing available.
